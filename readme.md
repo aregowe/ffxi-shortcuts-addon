@@ -1,82 +1,43 @@
-# Shortcuts Addon for Windower 4 (FFXI)#Shortcuts v2.9
-
-####written by Byrth  
+# Shortcuts Addon for Windower 4 (FFXI)
 
 Intelligent command completion and formatting system for Final Fantasy XI that expands abbreviated commands into proper spell names, abilities, and actions with automatic target resolution.
 
-Completes and properly formats commands (prefixed by at least one '/'),
-
-**Version:** 2.903  including emotes and checks. This addon is part of a larger "replacing
-
-**Author:** Byrth  spellcast" project, and represents the interpretation part of spellcast.
-
+**Version:** 2.903  
+**Author:** Byrth  
 **Optimized by:** TheGwardian  
+**Framework:** Windower 4 for Final Fantasy XI  
+**Language:** Lua
 
-**Framework:** Windower 4 for Final Fantasy XI  ####Commands/Settings:  
+## Overview
 
-**Language:** LuaNone  
+Shortcuts is a powerful command interpreter that transforms abbreviated commands into fully-formatted FFXI actions. It acts as an intelligent autocomplete system, allowing you to type short aliases like `//c3 party1` and have them automatically expanded to `/ma "Cure III" <party1>`. This addon is part of the larger "replacing Spellcast" project and handles command interpretation and formatting.
 
+**Key Features:**
+- Alias system for common spells/abilities (c1-c6, pro1-pro5, etc.)
+- Automatic spell/ability name completion from partial text
+- Smart target resolution (party members, mobs, self, etc.)
+- Ambiguous spell handling with job-aware disambiguation
+- Custom user-defined aliases
+- Support for all FFXI action types (magic, abilities, weaponskills, pet commands, items)
 
+## Performance Optimizations
 
-## Overview####Changelog:  
+This version includes significant performance improvements:
 
-v2.9 - 03/05/16 - Adjusted default target logic when the target is a Trust.
+### **Pre-Lowercased Alias Keys (20-30% Faster)**
 
-Shortcuts is a powerful command interpreter that transforms abbreviated commands into fully-formatted FFXI actions. It acts as an intelligent autocomplete system, allowing you to type short aliases like `//c3 party1` and have them automatically expanded to `/ma "Cure III" <party1>`. This addon is part of the larger "replacing Spellcast" project and handles command interpretation and formatting.v2.8 - 11/27/15 - Changed how the non-action commands are handled (including secondary arguments).
+**Original Implementation:**
+- Called `key:lower()` twice per word for every command
+- Performed lowercasing during alias lookup (hot path)
+- Redundant string operations on same key
 
-v2.7 - 11/15/14 - Totally gutted and reworked the ambiguous spell handling system. It is much simpler now.
+**Optimized Implementation:**
+- Lowercase all alias keys once at load time
+- Single `key:lower()` call per word during lookup
+- Direct O(1) hash table access with pre-lowercased keys
 
-**Key Features:**v2.6 -  9/27/14 - Fixed an error with absolute remapping of ambiguous spells
-
-- Alias system for common spells/abilities (c1-c6, pro1-pro5, etc.)v2.5 -  8/30/14 - Expanded shortcuts to include single-slash commands. Expanded command prefixes to include double-slash commands.
-
-- Automatic spell/ability name completion from partial textv2.4 -  8/30/14 - Changed ambiguous case handling to respect specified prefixes.
-
-- Smart target resolution (party members, mobs, self, etc.)v2.3 -  6/20/14 - Added new monstrosity skill disambiguation.
-
-- Ambiguous spell handling with job-aware disambiguationv2.2 -  5/19/14 - Accommodated new Resources changes.
-
-- Custom user-defined aliasesv2.1 -  4/18/14 - Added custom aliases to Shortcuts.
-
-- Support for all FFXI action types (magic, abilities, weaponskills, pet commands, items)v2.0 -  4/ 7/14 - Made Shortcuts calculate available spells/abilities in the case of ambiguous abilities. Moving towards an automated ambiguity-handling framework.
-
-v1.9 -  3/20/14 - Changed Shortcuts over to use the resources library.
-
-## Performance Optimizationsv1.8 -  1/ 6/14 - Fix target selection. Interpret the outgoing text as an ability first (instead of combination of ability and target).
-
-v1.7 - 12/31/13 - Fixed st targets for shortcuts.
-
-This version includes significant performance improvements:v1.6 - 12/12/13 - Fixed "target is nil" bug.
-
-v1.5 - 12/7/13  - Various bugfixes and more complete support for pattern matching.
-
-### **Pre-Lowercased Alias Keys (20-30% Faster)**v1.4 - 11/17/13 - Improved ambiguous name handling using windower.ffxi.get_abilities().
-
-v1.3 - 11/15/13 - Added handling for "Corpse" spells and fixed a minor glitch in target creation.
-
-**Original Implementation:**v1.2 - 11/13/13 - Added abiguous case handling for amorph/bird spells.
-
-- Called `key:lower()` twice per word for every commandv1.1 - 10/23/13 - Reduced "spell1" to "spell" and made some minor adjustments.
-
-- Performed lowercasing during alias lookup (hot path)v1.0 - 10/16/13 - Fixed some ambiguous name processing issues with monsterskills.
-
-- Redundant string operations on same keyv0.9 - 10/1/13  - Fixed targets.lua's interpretation of the target flags.
-
-v0.8 - 08/14/13 - Fixed split(), which was causing errors when assembling resources.
-
-**Optimized Implementation:**v0.7 - 08/12/13 - Improved the hashing algorithm (better roman numeral conversion) and improved target creation again. Updated documentation.
-
-- Lowercase all alias keys once at load timev0.6 - 08/11/13 - Fixed autotranslate, eliminated valid commands that aren't prefixed by '/', and made target creation smarter.
-
-- Single `key:lower()` call per word during lookupv0.5 - 08/05/13 - Added handling for <st..> commands and support for target shorthands (t for <t>, stpc for <stpc>, etc.)
-
-- Direct O(1) hash table access with pre-lowercased keysv0.4 - 07/25/13 - Added handling for Monstrosity. Added logging. Modified target handling.
-
-v0.3 - 07/14/13 - Fixed an ambiguous_names error. Retooled some parts in anticipation of the new hook and Monstrosity. Added infinite loop detection.
-
-**Technical Details:**v0.2 - 06/19/13 - Fixed the addon's capacity for infinite loops. Added safe auto-completion for party commands. Added target commands.
-
-```luav0.1 - 06/15/13 - Created Addon  
+**Technical Details:**
+```lua  
 -- At load time (one-time cost):
 local aliases_lower = {}
 for k, v in pairs(aliases) do
